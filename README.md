@@ -120,6 +120,3 @@ Portfolio szempontból azt mutatja meg, hogy nemcsak egy üzleti folyamatot lehe
 
 Részletes magyar használati útmutató: [HASZNALATI_UTMUTATO.md](HASZNALATI_UTMUTATO.md)
 
-## LinkedIn Project Description
-
-Copy-ready LinkedIn project text is available in [docs/LINKEDIN_PROJECT.md](docs/LINKEDIN_PROJECT.md).
