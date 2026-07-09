@@ -50,6 +50,10 @@ A modul kártyákra kattintva az adott modul nyílik meg. A felső globális ker
 
 Az adatkezelési műveletek nem az áttekintésen vannak, hanem a **Beállítások / Adatok és átadás** panelen.
 
+### Oldalsó menü
+
+Az oldalsó modulmenü a felső kis nyíl/hamburger gombbal bezárható és újra kinyitható. Bezárt állapotban csak az ikonok maradnak elöl, így több hely jut a tábláknak és az elszámolási nézeteknek. Az app megjegyzi az utolsó állapotot.
+
 ## 4. Számlák
 
 Nyisd meg a **Számlák** modult.
@@ -76,6 +80,8 @@ Használható még:
 - projekt chip
 - partner chip
 - hónapválasztó
+
+A hónapválasztóban a legfrissebb hónap jelenik meg bal oldalon, és jobbra haladva következnek a régebbi hónapok.
 
 A **Fókusz nézet** elrejti a statisztikai boxokat és az űrlapot. Ilyenkor csak a hónapválasztó, a kereső/szűrő sáv és a számlalista marad elöl.
 
@@ -237,6 +243,12 @@ Megadható:
 - telefon
 
 A táblában egy ingatlan sorára kattintva az adott ingatlan havi elszámolása nyílik meg. A modulból nyomtatás és CSV export is indítható.
+
+### Ügyfélnek adható elszámolás
+
+A **Nyomtatás** gomb a kiválasztott ingatlan és hónap alapján ügyfélbarát elszámolási lapot készít. Ez nem a teljes admin felületet nyomtatja, hanem egy A4-es összesítőt a bérlő, ingatlan, hónap, határidő, mérőállások, díjak, fizetett összeg és egyenleg adataival. A nyomtatási párbeszédben PDF-ként is menthető, így közvetlenül átadható az ügyfélnek.
+
+Kapcsolódó fejlesztési issue: https://github.com/mihape/hr-admin-platform/issues/47
 
 ## 7. Jelenlét
 

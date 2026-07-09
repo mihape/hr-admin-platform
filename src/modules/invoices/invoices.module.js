@@ -1365,7 +1365,7 @@
       }
     });
 
-    return months.sort(compareMonths);
+    return months.sort(compareMonths).reverse();
   }
 
   function ensureSelectedMonth(invoices) {
@@ -1376,7 +1376,7 @@
     }
 
     if (!uiState.month || !months.includes(uiState.month)) {
-      uiState.month = months[months.length - 1];
+      uiState.month = months[0];
     }
   }
 
@@ -1416,7 +1416,7 @@
       });
     }
 
-    return index >= 0 ? index + 1 : 99;
+    return index >= 0 ? index + 1 : 0;
   }
 
   function formatInvoiceMonth(dateValue) {

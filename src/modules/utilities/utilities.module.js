@@ -266,7 +266,7 @@
       "      <p>Ingatlanok, mérőállások, plusz tételek, fizetések és nyitott egyenlegek havi bontásban.</p>",
       "    </div>",
       '    <div class="module-actions">',
-      '      <button class="secondary-button" type="button" id="utilitiesPrint">Nyomtatás</button>',
+      '      <button class="secondary-button" type="button" id="utilitiesPrint">Elszámolás nyomtatása</button>',
       '      <button class="primary-button" type="button" data-export="utilities">Elszámolás CSV export</button>',
       "    </div>",
       "  </div>",
@@ -627,8 +627,179 @@
       saveState(state);
       window.HRPlatform.notify();
     });
-    bindIfPresent(root, "#utilitiesPrint", "click", function () {
+    bindIfPresent(root, "#utilitiesPrint", "click", printCurrentSettlement);
+  }
+
+  function printCurrentSettlement() {
+    var state = getState();
+    ensureSelection(state);
+    var unit = getUnit(state, selectedUnitId);
+    if (!unit) {
+      alert("Nincs kiválasztott ingatlan az elszámoláshoz.");
+      return;
+    }
+
+    var settlement = ensureSettlement(state, unit.id, selectedMonth);
+    var calc = calculateSettlement(state, unit, settlement);
+    var existing = document.querySelector(".utility-print-root");
+    if (existing) {
+      existing.remove();
+    }
+
+    var printRoot = document.createElement("div");
+    printRoot.className = "utility-print-root";
+    printRoot.innerHTML = renderUtilityPrintSheet(state, unit, settlement, calc);
+    document.body.appendChild(printRoot);
+    document.body.classList.add("utilities-client-printing");
+
+    function cleanup() {
+      document.body.classList.remove("utilities-client-printing");
+      if (printRoot.parentNode) {
+        printRoot.parentNode.removeChild(printRoot);
+      }
+      window.removeEventListener("afterprint", cleanup);
+    }
+
+    window.addEventListener("afterprint", cleanup, { once: true });
+    setTimeout(function () {
       window.print();
+    }, 0);
+    setTimeout(function () {
+      if (document.body.classList.contains("utilities-client-printing")) {
+        cleanup();
+      }
+    }, 60000);
+  }
+
+  function renderUtilityPrintSheet(state, unit, settlement, calc) {
+    var h = window.HRPlatform.utils.escapeHtml;
+    var money = window.HRPlatform.utils.formatCurrency;
+    var date = window.HRPlatform.utils.formatDate;
+    var companyName = state.company && state.company.name ? state.company.name : "Rezsi elszámolás";
+    var issueDate = new Intl.DateTimeFormat("hu-HU", {
+      year: "numeric",
+      month: "long",
+      day: "numeric"
+    }).format(new Date());
+
+    return [
+      '<section class="utility-print-sheet" aria-label="Ügyfél elszámolás">',
+      '  <header class="utility-print-header">',
+      "    <div>",
+      "      <span>Havi elszámolás</span>",
+      "      <h1>" + h(formatUtilityPrintMonth(settlement.month)) + "</h1>",
+      "    </div>",
+      "    <div>",
+      "      <strong>" + h(companyName) + "</strong>",
+      "      <small>Kiállítás: " + h(issueDate) + "</small>",
+      "    </div>",
+      "  </header>",
+      '  <section class="utility-print-parties">',
+      utilityPrintFact("Ingatlan", unit.name),
+      utilityPrintFact("Bérlő", unit.tenantName || "-"),
+      utilityPrintFact("Cím / azonosító", unit.address || "-"),
+      utilityPrintFact("Fizetési határidő", settlement.dueDate ? date(settlement.dueDate) : "-"),
+      "  </section>",
+      '  <section class="utility-print-section">',
+      "    <h2>Mérőállások és közmű díjak</h2>",
+      '    <table class="utility-print-table">',
+      "      <thead><tr><th>Közmű</th><th>Előző</th><th>Aktuális</th><th>Fogyasztás</th><th>Egységár</th><th>Összeg</th></tr></thead>",
+      "      <tbody>",
+      renderUtilityMeterPrintRows(calc),
+      "      </tbody>",
+      "    </table>",
+      "  </section>",
+      '  <section class="utility-print-section utility-print-two-col">',
+      "    <div>",
+      "      <h2>Díjak és tételek</h2>",
+      '      <div class="utility-print-lines">',
+      utilityPrintLine("Bérleti díj", money(calc.rent)),
+      utilityPrintLine("Közművek összesen", money(calc.utilityTotal)),
+      utilityPrintLine("Ismétlődő tételek", money(calc.recurringTotal)),
+      utilityPrintLine("Egyszeri plusz tételek", money(calc.extraTotal)),
+      "      </div>",
+      "    </div>",
+      "    <div>",
+      "      <h2>Fizetés</h2>",
+      '      <div class="utility-print-lines">',
+      utilityPrintLine("Fizetendő összesen", money(calc.total), "strong"),
+      utilityPrintLine("Fizetve", money(calc.paid)),
+      utilityPrintLine("Egyenleg", money(calc.balance), calc.balance > 0 ? "warning" : "strong"),
+      "      </div>",
+      "    </div>",
+      "  </section>",
+      renderUtilityItemSection("Ismétlődő tételek", calc.recurringItems, money),
+      renderUtilityItemSection("Egyszeri plusz tételek", calc.extraItems, money),
+      settlement.note ? '<section class="utility-print-section"><h2>Megjegyzés</h2><p>' + h(settlement.note) + "</p></section>" : "",
+      '  <footer class="utility-print-footer">',
+      "    <span>Átadó aláírása</span>",
+      "    <span>Átvevő aláírása</span>",
+      "  </footer>",
+      "</section>"
+    ].join("");
+  }
+
+  function renderUtilityMeterPrintRows(calc) {
+    var h = window.HRPlatform.utils.escapeHtml;
+    var money = window.HRPlatform.utils.formatCurrency;
+    return Object.keys(calc.utilities).map(function (key) {
+      var item = calc.utilities[key];
+      return [
+        "<tr>",
+        "<td>" + h(item.label) + "</td>",
+        "<td>" + formatUtilityNumber(item.previous) + "</td>",
+        "<td>" + formatUtilityNumber(item.current) + "</td>",
+        "<td>" + formatUtilityNumber(item.consumption) + " " + h(item.unitLabel) + "</td>",
+        "<td>" + money(item.rate) + "</td>",
+        "<td><strong>" + money(item.amount) + "</strong></td>",
+        "</tr>"
+      ].join("");
+    }).join("");
+  }
+
+  function renderUtilityItemSection(title, items, money) {
+    var h = window.HRPlatform.utils.escapeHtml;
+    if (!items || items.length === 0) {
+      return "";
+    }
+
+    return [
+      '<section class="utility-print-section">',
+      "<h2>" + h(title) + "</h2>",
+      '<div class="utility-print-lines">',
+      items.map(function (item) {
+        return utilityPrintLine(item.name, money(item.amount));
+      }).join(""),
+      "</div>",
+      "</section>"
+    ].join("");
+  }
+
+  function utilityPrintFact(label, value) {
+    var h = window.HRPlatform.utils.escapeHtml;
+    return '<div class="utility-print-fact"><span>' + h(label) + "</span><strong>" + h(value) + "</strong></div>";
+  }
+
+  function utilityPrintLine(label, value, variant) {
+    var h = window.HRPlatform.utils.escapeHtml;
+    return '<div class="utility-print-line ' + (variant || "") + '"><span>' + h(label) + "</span><strong>" + h(value) + "</strong></div>";
+  }
+
+  function formatUtilityPrintMonth(month) {
+    var parts = String(month || "").match(/^(\d{4})-(\d{2})$/);
+    if (!parts) {
+      return month || "Elszámolás";
+    }
+    var date = new Date(Number(parts[1]), Number(parts[2]) - 1, 1);
+    return new Intl.DateTimeFormat("hu-HU", {
+      year: "numeric",
+      month: "long"
+    }).format(date);
+  }
+
+  function formatUtilityNumber(value) {
+    return Number(value || 0).toLocaleString("hu-HU", {
+      maximumFractionDigits: 3
     });
   }
 
@@ -806,6 +977,7 @@
     stats: stats,
     render: render,
     afterRender: afterRender,
+    print: printCurrentSettlement,
     exportRows: exportRows
   });
 })();

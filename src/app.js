@@ -7,6 +7,7 @@
   var search = document.getElementById("globalSearch");
   var exportButton = document.getElementById("exportButton");
   var printButton = document.getElementById("printButton");
+  var sidebarToggle = document.getElementById("sidebarToggle");
   var title = document.getElementById("activeModuleTitle");
   var eyebrow = document.getElementById("activeModuleEyebrow");
   var tenantName = document.getElementById("tenantName");
@@ -16,6 +17,12 @@
   function boot() {
     tenantName.textContent = platform.authTenantAdapter.getCurrentTenant().name;
     tenantMode.textContent = platform.authTenantAdapter.getCurrentTenant().mode;
+    setSidebarCollapsed(window.localStorage.getItem("hr.ui.sidebarCollapsed") === "true");
+    sidebarToggle.addEventListener("click", function () {
+      var collapsed = !document.body.classList.contains("sidebar-collapsed");
+      setSidebarCollapsed(collapsed);
+      window.localStorage.setItem("hr.ui.sidebarCollapsed", collapsed ? "true" : "false");
+    });
     search.addEventListener("input", function () {
       platform.state.searchTerm = search.value;
       render();
@@ -54,6 +61,14 @@
       }
     });
     render();
+  }
+
+  function setSidebarCollapsed(collapsed) {
+    document.body.classList.toggle("sidebar-collapsed", collapsed);
+    sidebarToggle.setAttribute("aria-expanded", collapsed ? "false" : "true");
+    sidebarToggle.setAttribute("title", collapsed ? "Oldalsó menü megnyitása" : "Oldalsó menü bezárása");
+    sidebarToggle.querySelector("span[aria-hidden]").textContent = collapsed ? "☰" : "‹";
+    sidebarToggle.querySelector(".sr-only").textContent = collapsed ? "Oldalsó menü megnyitása" : "Oldalsó menü bezárása";
   }
 
   function render() {

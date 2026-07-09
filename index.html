@@ -10,7 +10,12 @@
   </head>
   <body>
     <div class="app-shell">
-      <aside class="sidebar" aria-label="Modul navigáció">
+      <aside class="sidebar" id="appSidebar" aria-label="Modul navigáció">
+        <button class="sidebar-toggle" type="button" id="sidebarToggle" aria-controls="appSidebar" aria-expanded="true" title="Oldalsó menü bezárása">
+          <span aria-hidden="true">‹</span>
+          <span class="sr-only">Oldalsó menü bezárása</span>
+        </button>
+
         <div class="brand">
           <div class="brand-mark" aria-hidden="true">HA</div>
           <div>
