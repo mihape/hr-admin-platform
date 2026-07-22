@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 0.3.8 - 2026-07-22
+
+- UI: az oldalsó modulmenü bezárható és újra kinyitható, az állapotot az app megjegyzi.
+- Számla modul: a hónapválasztó a legfrissebb hónappal indul bal oldalon, és jobbra haladnak a régebbi hónapok.
+- Rezsi/albérlet modul: a nyomtatás ügyfélnek adható A4-es havi elszámolási lapot készít, nem a teljes admin felületet nyomtatja.
+- Dokumentáció: a használati útmutató, release notes, telepítési és CI hivatkozások frissültek a 0.3.8 kiadáshoz.
+
 ## 0.3.7 - 2026-07-02
 
 - Áttekintő/Számlák: a Mai fókusz lejárt és közeli számlakártyái ugyanarra a számlalistára visznek, amelyből a darabszám és összeg készül; a számla modul külön Határidő szűrőt kapott.
